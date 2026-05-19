@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Koncağ Kebap - Konya'nın Gerçek Cağ Kebabı</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gold: {
+                            DEFAULT: '#d4af37',
+                            light: '#f5e6ca',
+                            dark: '#aa8c2c',
+                            glow: 'rgba(212, 175, 55, 0.35)',
+                            imperial: '#c59b27'
+                        },
+                        stone: {
+                            850: '#1c1917',
+                            950: '#0c0a09'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    animation: {
+                        'spin-slow': 'spin 15s linear infinite',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Leaflet.js CSS for Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+    <style>
+        /* Premium Glow & Styling */
+        .gold-glow {
+            box-shadow: 0 0 25px rgba(212, 175, 55, 0.15);
+        }
+
+        .gold-glow-hover:hover {
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.3);
+            border-color: #d4af37;
+        }
+
+        .text-glow-gold {
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.4);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0c0a09;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #d4af37;
+            border-radius: 6px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #c59b27;
+        }
+
+        /* Active menu filter style */
+        .active-filter {
+            background: linear-gradient(135deg, #d4af37 0%, #c59b27 100%) !important;
+            color: #0c0a09 !important;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+            border-color: transparent !important;
+        }
+
+        /* Leaflet Dark Tiles Custom Popup styling */
+        .leaflet-container {
+            background: #0c0a09 !important;
+            font-family: 'Plus Jakarta Sans', sans-serif !important;
+        }
+
+        .leaflet-popup-content-wrapper {
+            background-color: #1c1917 !important;
+            color: #fff !important;
+            border: 1px solid #d4af37 !important;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.2) !important;
+            border-radius: 12px !important;
+        }
+
+        .leaflet-popup-tip {
+            background-color: #1c1917 !important;
+            border-left: 1px solid #d4af37 !important;
+            border-bottom: 1px solid #d4af37 !important;
+        }
+    </style>
+</head>
+
+<body class="bg-stone-950 text-stone-100 font-sans selection:bg-gold selection:text-stone-950 overflow-x-hidden">
+
+    <!-- APPETIZING PRELOADER SPLASH ANIMATION -->
+    <div id="preloader"
+        class="fixed inset-0 z-[100] bg-stone-950 flex flex-col items-center justify-center transition-all duration-1000 ease-in-out">
+        <div class="absolute w-[280px] h-[280px] bg-gold/5 rounded-full blur-[100px] animate-pulse-slow"></div>
+
+        <div class="relative flex flex-col items-center max-w-md px-6 text-center space-y-8">
+            <!-- Glowing skewer spin loader -->
+            <div class="relative w-28 h-28 flex items-center justify-center">
+                <div class="absolute inset-0 rounded-full border border-gold/10 animate-ping"></div>
+                <div class="absolute w-24 h-24 rounded-full border border-gold/20 animate-pulse-slow"></div>
+                <div class="absolute w-20 h-20 rounded-full border-t border-r border-gold animate-spin"></div>
+                <!-- Center logo element -->
+                <div
+                    class="w-16 h-16 text-gold flex items-center justify-center filter drop-shadow-[0_0_8px_rgba(212,175,55,0.4)]">
+                    <i class="fa-solid fa-fire text-3xl animate-bounce"></i>
+                </div>
+            </div>
+
+            <div class="space-y-1">
+                <span class="font-serif text-3xl font-black tracking-[0.2em] text-gold block leading-none">KONCAĞ</span>
+                <span class="text-[10px] tracking-[0.5em] text-stone-500 block mt-1">K E B A P</span>
+            </div>
+
+            <!-- Preloader text banner -->
+            <div class="h-12 flex items-center justify-center">
+                <p id="preloader-text"
+                    class="text-gold-light font-serif text-base font-light italic transition-opacity duration-300 opacity-0 leading-relaxed">
+                </p>
+            </div>
+
+            <div class="w-48 h-[2px] bg-white/5 rounded-full overflow-hidden relative">
+                <div id="preloader-bar"
+                    class="absolute top-0 left-0 h-full bg-gold w-0 transition-all duration-[2400ms] ease-out"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION SYSTEM -->
+    <div id="toast-container"
+        class="fixed top-24 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-[90%] sm:max-w-sm"></div>
+
+    <!-- NEW RE-DESIGNED HEADER / NAVIGATION -->
+    <header
+        class="fixed top-0 left-0 w-full z-40 bg-stone-950/90 backdrop-blur-md border-b border-white/5 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <a href="#home" class="flex items-center gap-3 group">
+                <div
+                    class="relative w-11 h-11 flex items-center justify-center bg-gradient-to-br from-gold to-gold-dark rounded-xl shadow-lg shadow-gold/5 overflow-hidden">
+                    <i class="fa-solid fa-fire text-stone-950 text-xl"></i>
+                </div>
+                <div>
+                    <span
+                        class="font-serif text-xl sm:text-2xl font-black tracking-widest text-white group-hover:text-gold transition duration-300 block leading-none">KONCAĞ</span>
+                    <span class="text-[9px] tracking-[0.4em] text-stone-400 block mt-1">K E B A P</span>
+                </div>
+            </a>
+
+            <!-- Desktop Links -->
+            <nav class="hidden md:flex items-center gap-8">
+                <a href="#home"
+                    class="text-xs font-bold tracking-wider hover:text-gold transition duration-200 uppercase">Anasayfa</a>
+                <a href="#menu"
+                    class="text-xs font-bold tracking-wider hover:text-gold transition duration-200 uppercase">Menümüz</a>
+                <a href="#wedding-menu"
+                    class="text-xs font-bold tracking-wider hover:text-gold transition duration-200 uppercase">Düğün
+                    Pilavı</a>
+                <a href="#reviews"
+                    class="text-xs font-bold tracking-wider hover:text-gold transition duration-200 uppercase">Yorumlar</a>
+                <a href="#contact"
+                    class="text-xs font-bold tracking-wider hover:text-gold transition duration-200 uppercase">İletişim</a>
+            </nav>
+
+            <!-- Actions -->
+            <div class="flex items-center gap-3">
+                <!-- Basket / Tepsi Drawer Trigger -->
+                <button onclick="toggleCartDrawer()"
+                    class="relative p-3 bg-stone-900 border border-white/5 rounded-xl hover:border-gold/30 hover:bg-stone-850 transition duration-300 flex items-center justify-center">
+                    <i class="fa-solid fa-plate-wheat text-lg text-gold"></i>
+                    <span id="cart-count-badge"
+                        class="absolute -top-1.5 -right-1.5 bg-gold text-stone-950 text-[10px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center hidden">0</span>
+                </button>
+
+                <!-- Mobile Menu Toggle Button -->
+                <button onclick="toggleMobileNav()"
+                    class="md:hidden p-3 bg-stone-900 border border-white/5 rounded-xl hover:border-gold/30 transition duration-300 flex items-center justify-center">
+                    <i class="fa-solid fa-bars text-lg text-gold"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MOBILE NAVIGATION OVERLAY DRAWER -->
+    <div id="mobile-nav"
+        class="fixed inset-0 bg-stone-950/95 z-50 transform -translate-y-full transition-transform duration-500 flex flex-col justify-center items-center space-y-8">
+        <button onclick="toggleMobileNav()"
+            class="absolute top-6 right-6 p-3 bg-stone-900 border border-white/5 rounded-full text-gold">
+            <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+        <span class="font-serif text-3xl font-black tracking-widest text-gold">KONCAĞ</span>
+        <div class="flex flex-col items-center space-y-6">
+            <a href="#home" onclick="toggleMobileNav()"
+                class="text-lg font-semibold hover:text-gold transition">Anasayfa</a>
+            <a href="#menu" onclick="toggleMobileNav()"
+                class="text-lg font-semibold hover:text-gold transition">Menümüz</a>
+            <a href="#wedding-menu" onclick="toggleMobileNav()"
+                class="text-lg font-semibold hover:text-gold transition">Düğün Pilavı</a>
+            <a href="#reviews" onclick="toggleMobileNav()"
+                class="text-lg font-semibold hover:text-gold transition">Yorumlar</a>
+            <a href="#contact" onclick="toggleMobileNav()"
+                class="text-lg font-semibold hover:text-gold transition">İletişim</a>
+        </div>
+    </div>
+
+    <!-- HERO SECTION -->
+    <section id="home" class="relative min-h-screen flex items-center pt-20 overflow-hidden">
+        <!-- Background Overlay -->
+        <div class="absolute inset-0 z-0">
+            <div class="absolute inset-0 bg-gradient-to-r from-stone-950 via-stone-950/95 to-transparent z-10"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-stone-950 via-transparent to-transparent z-10"></div>
+            <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?q=80&w=1920&auto=format&fit=crop"
+                onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=1200'"
+                class="w-full h-full object-cover object-center opacity-20 transform scale-105" alt="Koncağ Kebap Köz">
+        </div>
+
+        <div
+            class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div class="lg:col-span-7 space-y-8 text-left">
+                <div
+                    class="inline-flex items-center gap-2 px-3.5 py-1.5 bg-gold/10 border border-gold/30 rounded-full text-gold-light text-xs sm:text-sm font-semibold tracking-wider uppercase">
+                    <i class="fa-solid fa-fire text-xs animate-bounce text-gold"></i> Konya Meram'da Gerçek Cağ Kebabı
+                </div>
+
+                <h1 id="hero-title"
+                    class="font-serif text-5xl sm:text-7xl font-black text-white leading-none transform translate-y-10 opacity-0 transition-all duration-1000 ease-out">
+                    Köz Ateşinde <br>
+                    <span class="text-gold text-glow-gold">Geleneksel Lezzet</span>
+                </h1>
+
+                <p id="hero-desc"
+                    class="text-stone-300 text-base sm:text-lg max-w-xl font-light leading-relaxed transform translate-y-10 opacity-0 transition-all duration-1000 delay-200 ease-out">
+                    Özenle marine edilmiş %100 yerli kuzu etinden, geleneksel meşe odunu ateşinde pişen, damak çatlatan
+                    Koncağ Cağ Kebabı. Yanındaki zengin meze ve lavaş ikramlarımızla gerçek lezzet şölenine
+                    davetlisiniz!
+                </p>
+
+                <div id="hero-actions"
+                    class="flex flex-wrap gap-4 pt-4 transform translate-y-10 opacity-0 transition-all duration-1000 delay-300 ease-out">
+                    <a href="#menu"
+                        class="flex-1 sm:flex-initial px-8 py-4 bg-gradient-to-r from-gold to-gold-dark hover:from-gold hover:to-gold-light text-stone-950 font-bold rounded-xl shadow-lg transition duration-300 text-center tracking-wider uppercase text-sm">
+                        Menüyü İncele
+                    </a>
+                    <a href="https://www.google.com/maps/place/Konca%C4%9F+Kebap/@37.8355381,32.4982528,17z/data=!3m1!4m8!3m7!1s0x14d085196d926d33:0xe6d2c836af2c1146!8m2!3d37.8355381!4d32.4982528!9m1!1b1!16s%2Fg%2F11mz0cqpx3"
+                        target="_blank"
+                        class="flex-1 sm:flex-initial px-8 py-4 bg-stone-900 border border-white/5 hover:border-gold/50 text-white hover:text-gold font-bold rounded-xl hover:-translate-y-0.5 transition duration-300 text-center tracking-wider uppercase text-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-compass text-gold"></i> Yol Tarifi Al
+                    </a>
+                </div>
+
+                <!-- Google Rating Badge -->
+                <div class="flex items-center gap-4 pt-6 border-t border-white/5 max-w-md">
+                    <div class="flex items-center text-gold text-lg">
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star-half-stroke"></i>
+                    </div>
+                    <div>
+                        <a href="https://www.google.com/maps/place/Konca%C4%9F+Kebap/@37.8355381,32.4982528,17z/data=!3m1!4m8!3m7!1s0x14d085196d926d33:0xe6d2c836af2c1146!8m2!3d37.8355381!4d32.4982528!9m1!1b1!16s%2Fg%2F11mz0cqpx3"
+                            target="_blank" class="text-white font-bold text-base hover:text-gold transition block">4.4
+                            / 5.0</a>
+                        <div class="text-stone-400 text-xs mt-1">116+ Google Harita Değerlendirmesi</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Side Banner Image -->
+            <div class="lg:col-span-5 hidden lg:block">
+                <div class="relative p-4 bg-stone-900/60 border border-white/5 rounded-3xl backdrop-blur-md gold-glow">
+                    <div class="relative h-96 rounded-2xl overflow-hidden border border-white/10">
+                        <img src="https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=600&auto=format&fit=crop"
+                            onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1555939594-58d7cb561ad1?q=80&w=600'"
+                            class="w-full h-full object-cover" alt="Cağ Kebabı Porsiyon">
+                        <div
+                            class="absolute bottom-0 left-0 w-full p-6 bg-gradient-to-t from-stone-950 via-stone-950/70 to-transparent">
+                            <span
+                                class="px-2.5 py-1 bg-gold text-stone-950 text-xs font-bold rounded-full uppercase">Meşhur
+                                Lezzet</span>
+                            <h3 class="font-serif text-2xl font-bold text-white mt-2">Doyumsuz Porsiyon Cağ</h3>
+                            <p class="text-stone-300 text-sm mt-1">2 Dolu Şiş Kebap, Salata, Ezme, Yoğurt ve Sıcak Lavaş
+                                İkramı ile.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- KEY HIGHLIGHTS STATS -->
+    <section class="bg-stone-950 border-y border-white/5 py-12 relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div class="text-center space-y-2">
+                <div class="text-3xl sm:text-4xl font-black text-gold font-serif text-glow-gold">100%</div>
+                <div class="text-stone-400 text-xs tracking-wider uppercase">Yerli Kuzu Eti</div>
+            </div>
+            <div class="text-center space-y-2 border-l border-white/5">
+                <div class="text-3xl sm:text-4xl font-black text-gold font-serif text-glow-gold">Meşe</div>
+                <div class="text-stone-400 text-xs tracking-wider uppercase">Odununda Pişirim</div>
+            </div>
+            <div class="text-center space-y-2 border-l border-white/5">
+                <div class="text-3xl sm:text-4xl font-black text-gold font-serif text-glow-gold">4.4 ★</div>
+                <div class="text-stone-400 text-xs tracking-wider uppercase">Müşteri Memnuniyeti</div>
+            </div>
+            <div class="text-center space-y-2 border-l border-white/5">
+                <div class="text-3xl sm:text-4xl font-black text-gold font-serif text-glow-gold">Sınırsız</div>
+                <div class="text-stone-400 text-xs tracking-wider uppercase">Meze & Lavaş Servisi</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- INTERACTIVE MENU SECTION - OPTIMIZED FOR DOUBLE COLUMNS ON MOBILE -->
+    <section id="menu" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+        <div class="text-center max-w-3xl mx-auto space-y-4 mb-12">
+            <h2 class="font-serif text-4xl sm:text-5xl font-black text-white">Lezzet Kartelamız</h2>
+            <p class="text-stone-400 text-sm sm:text-base">
+                Gerçek cağ kebabından, Konya mutfağının seçkin lezzetlerine ve geleneksel tatlılarımıza kadar aradığınız
+                her lezzet burada. Tepsine ekle, anında sipariş oluştur!
+            </p>
+            <div class="w-20 h-0.5 bg-gold rounded-full mx-auto"></div>
+        </div>
+
+        <!-- Menu Filter Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-2 mb-10">
+            <button onclick="filterMenu('all')" id="filter-btn-all"
+                class="px-3.5 py-1.5 sm:px-5 sm:py-2 rounded-full border border-white/5 hover:border-gold/30 text-xs sm:text-sm font-semibold uppercase transition duration-300 active-filter filter-btn">Tümü</button>
+            <button onclick="filterMenu('kebap')" id="filter-btn-kebap"
+                class="px-3.5 py-1.5 sm:px-5 sm:py-2 rounded-full border border-white/5 hover:border-gold/30 text-xs sm:text-sm font-semibold uppercase transition duration-300 filter-btn">Cağ
+                Kebabı</button>
+            <button onclick="filterMenu('dugun')" id="filter-btn-dugun"
+                class="px-3.5 py-1.5 sm:px-5 sm:py-2 rounded-full border border-white/5 hover:border-gold/30 text-xs sm:text-sm font-semibold uppercase transition duration-300 filter-btn">Düğün
+                Menüsü</button>
+            <button onclick="filterMenu('tatli')" id="filter-btn-tatli"
+                class="px-3.5 py-1.5 sm:px-5 sm:py-2 rounded-full border border-white/5 hover:border-gold/30 text-xs sm:text-sm font-semibold uppercase transition duration-300 filter-btn">Tatlılar</button>
+            <button onclick="filterMenu('icecek')" id="filter-btn-icecek"
+                class="px-3.5 py-1.5 sm:px-5 sm:py-2 rounded-full border border-white/5 hover:border-gold/30 text-xs sm:text-sm font-semibold uppercase transition duration-300 filter-btn">İçecekler</button>
+        </div>
+
+        <!-- Special Menu Notice Banner -->
+        <div
+            class="bg-gradient-to-r from-gold/10 via-gold/5 to-transparent border-l-2 border-gold p-4 rounded-r-xl mb-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1">
+                <span class="text-gold font-bold text-xs tracking-wider uppercase block"><i
+                        class="fa-solid fa-circle-info"></i> SÜPER İKRAM BİLGİSİ</span>
+                <p class="text-white text-xs sm:text-sm font-semibold">Tüm Cağ Kebabı siparişlerinizin yanında Salata,
+                    Ezme, Yoğurt ve Sıcak Lavaş ikramımızdır!</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <span
+                    class="px-2.5 py-0.5 bg-gold text-stone-950 font-black text-[10px] rounded-full uppercase">Sınırsız</span>
+                <span class="text-stone-400 text-xs">Masaya Servis</span>
+            </div>
+        </div>
+
+        <!-- Menu Items Grid - Dual Columns on Mobile, Triple on Desktop -->
+        <div id="menu-items-grid" class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+            <!-- Dynamic menu items will inject here by Javascript state -->
+        </div>
+    </section>
+
+    <!-- KONYA KÜLTÜRÜ - SINIRSIZ DÜĞÜN MENÜSÜ DETAYLI BÖLÜM -->
+    <section id="wedding-menu" class="py-24 bg-stone-900 border-y border-white/5 relative overflow-hidden">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,rgba(212,175,55,0.03),transparent_50%)]">
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+
+                <div class="lg:col-span-6 space-y-6">
+                    <div
+                        class="inline-flex items-center gap-2 px-3 py-1 bg-gold/10 border border-gold/30 rounded-full text-gold-light text-xs sm:text-sm font-semibold tracking-wider uppercase">
+                        Geleneksel Konya Kültürü
+                    </div>
+                    <h2 class="font-serif text-4xl sm:text-5xl font-black text-white leading-tight">
+                        Sınırsız <br> <span class="text-gold text-glow-gold">Düğün Menümüz</span>
+                    </h2>
+                    <p class="text-stone-300 text-base sm:text-lg font-light leading-relaxed">
+                        Konya'nın o meşhur düğün pilavı lezzetlerini bir araya getirdik! Toplu cemiyetleriniz, düğün,
+                        nişan, sünnet, iftar yemekleri veya tüm özel buluşmalarınız için meşhur sınırsız menümüzü
+                        hazırlıyoruz.
+                    </p>
+
+                    <!-- Menu Components List -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="flex items-center gap-3 p-3 bg-stone-950 border border-white/5 rounded-xl">
+                            <div class="w-10 h-10 bg-gold/15 rounded-lg flex items-center justify-center text-gold"><i
+                                    class="fa-solid fa-bowl-hot text-lg"></i></div>
+                            <span class="text-white font-bold text-sm">Sıcak Yayla Çorbası</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 bg-stone-950 border border-white/5 rounded-xl">
+                            <div class="w-10 h-10 bg-gold/15 rounded-lg flex items-center justify-center text-gold"><i
+                                    class="fa-solid fa-pepper-hot text-lg"></i></div>
+                            <span class="text-white font-bold text-sm">Meşhur Bamya Çorbası</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 bg-stone-950 border border-white/5 rounded-xl">
+                            <div class="w-10 h-10 bg-gold/15 rounded-lg flex items-center justify-center text-gold"><i
+                                    class="fa-solid fa-plate-wheat text-lg"></i></div>
+                            <span class="text-white font-bold text-sm">Kavurmalı Konya Pilavı</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 bg-stone-950 border border-white/5 rounded-xl">
+                            <div class="w-10 h-10 bg-gold/15 rounded-lg flex items-center justify-center text-gold"><i
+                                    class="fa-solid fa-stroopwafel text-lg"></i></div>
+                            <span class="text-white font-bold text-sm">Zerde & İrmik Helvası</span>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 flex flex-wrap gap-4">
+                        <button onclick="openBookingModal('Düğün Menüsü')"
+                            class="flex-1 sm:flex-initial px-6 py-3.5 bg-gradient-to-r from-gold to-gold-dark text-stone-950 font-bold rounded-xl shadow-lg transition duration-300 tracking-wider uppercase text-sm">
+                            Hızlı Teklif İsteyin
+                        </button>
+                        <a href="tel:05437350771"
+                            class="flex-1 sm:flex-initial px-6 py-3.5 border border-white/10 hover:border-gold/50 text-white hover:text-gold font-bold rounded-xl transition duration-300 text-sm flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-phone text-gold"></i> Hemen Arayın
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right Side - Visual Showcase -->
+                <div class="lg:col-span-6 grid grid-cols-2 gap-4">
+                    <div class="space-y-4">
+                        <div class="rounded-2xl overflow-hidden h-48 sm:h-64 border border-white/10">
+                            <img src="https://images.unsplash.com/photo-1627308595229-7830a5c91f9f?q=80&w=400&auto=format&fit=crop"
+                                onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=400'"
+                                class="w-full h-full object-cover filter brightness-90 hover:scale-105 transition duration-500"
+                                alt="Bamya Çorbası">
+                        </div>
+                        <div class="rounded-2xl overflow-hidden h-36 sm:h-40 border border-white/10">
+                            <img src="https://images.unsplash.com/photo-1596797038530-2c107229654b?q=80&w=400&auto=format&fit=crop"
+                                onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=400'"
+                                class="w-full h-full object-cover filter brightness-90 hover:scale-105 transition duration-500"
+                                alt="Kavurmalı Pilav">
+                        </div>
+                    </div>
+                    <div class="space-y-4 pt-8">
+                        <div class="rounded-2xl overflow-hidden h-36 sm:h-40 border border-white/10">
+                            <img src="https://images.unsplash.com/photo-1587314168485-3236d6710814?q=80&w=400&auto=format&fit=crop"
+                                onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=400'"
+                                class="w-full h-full object-cover filter brightness-90 hover:scale-105 transition duration-500"
+                                alt="İrmik Helvası">
+                        </div>
+                        <div class="rounded-2xl overflow-hidden h-48 sm:h-64 border border-white/10">
+                            <img src="https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?q=80&w=400&auto=format&fit=crop"
+                                onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=400'"
+                                class="w-full h-full object-cover filter brightness-90 hover:scale-105 transition duration-500"
+                                alt="Zerde Tatlısı">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- REVIEWS / SOCIAL PROOF (Google Harita Yorumları Slider) -->
+    <section id="reviews" class="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto space-y-4 mb-16">
+            <h2 class="font-serif text-4xl sm:text-5xl font-black text-white">Müşteri Yorumlarımız</h2>
+            <p class="text-stone-400 text-sm sm:text-base">
+                Gerçek misafirlerimizden gelen, dürüst ve paha biçilemez Google değerlendirmeleri. Sizin mutluluğunuz
+                bizim en büyük motivasyonumuzdur!
+            </p>
+            <div class="w-20 h-0.5 bg-gold rounded-full mx-auto"></div>
+        </div>
+
+        <!-- Slider Container -->
+        <div class="relative max-w-4xl mx-auto">
+            <!-- Testimonial Slides wrapper -->
+            <div id="slider-wrapper" class="overflow-hidden relative h-[340px] sm:h-[220px]">
+                <!-- Slide 1 -->
+                <div
+                    class="slide absolute inset-0 opacity-100 transition-opacity duration-500 flex flex-col justify-center items-center text-center px-4">
+                    <div class="flex items-center gap-1 text-gold mb-4 text-xl">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+                            class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+                            class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-white text-sm sm:text-base md:text-lg italic leading-relaxed">
+                        "İftar yemeği için gidip aldım gerçekten güzeldi herkese tavsiye ederim mükemmel bir yer ve
+                        güler yüzlü patronları vardı teşekkürler."
+                    </p>
+                    <div class="mt-4 text-sm font-bold text-gold tracking-wide">— Mehmet Uymaz <span
+                            class="text-stone-500 text-xs font-normal">(Google Maps)</span></div>
+                </div>
+                <!-- Slide 2 -->
+                <div
+                    class="slide absolute inset-0 opacity-0 transition-opacity duration-500 flex flex-col justify-center items-center text-center px-4">
+                    <div class="flex items-center gap-1 text-gold mb-4 text-xl">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+                            class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+                            class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-white text-sm sm:text-base md:text-lg italic leading-relaxed">
+                        "Konyanın degerli koncag teşekkürler hizmet lezzet harikaydı konya da gideceginiz bir yer
+                        tavsiye edrimm yemekler harikaydi."
+                    </p>
+                    <div class="mt-4 text-sm font-bold text-gold tracking-wide">— Ahmet Furkan Sert <span
+                            class="text-stone-500 text-xs font-normal">(Google Maps)</span></div>
+                </div>
+                <!-- Slide 3 -->
+                <div
+                    class="slide absolute inset-0 opacity-0 transition-opacity duration-500 flex flex-col justify-center items-center text-center px-4">
+                    <div class="flex items-center gap-1 text-gold mb-4 text-xl">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+                            class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+                            class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-white text-sm sm:text-base md:text-lg italic leading-relaxed">
+                        "İftar için yemek aldık gerçekten çok güzeldi herkese tavsiye ederim patronun güler yüzlülüğü
+                        ilgisi için çok teşekkürler."
+                    </p>
+                    <div class="mt-4 text-sm font-bold text-gold tracking-wide">— Ayşegül Uymaz <span
+                            class="text-stone-500 text-xs font-normal">(Google Maps)</span></div>
+                </div>
+                <!-- Slide 4 -->
+                <div
+                    class="slide absolute inset-0 opacity-0 transition-opacity duration-500 flex flex-col justify-center items-center text-center px-4">
+                    <div class="flex items-center gap-1 text-gold mb-4 text-xl">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+                            class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+                            class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-white text-sm sm:text-base md:text-lg italic leading-relaxed">
+                        "3 ARKADAŞ GELDİK HERŞEY ÇOK GÜZELDİ YEMEKLER LEZZETLİ PERSONEL BAYAĞI İLGİLİYDİ TAVSİYE EDERİM
+                        KONYADA GİDİP GÖNÜL RAHATLIĞI İLE DOYASIYA LEZZET ALABİLECEĞİNİZ BİR YER."
+                    </p>
+                    <div class="mt-4 text-sm font-bold text-gold tracking-wide">— Mhmd / Atlkn <span
+                            class="text-stone-500 text-xs font-normal">(Google Maps)</span></div>
+                </div>
+                <!-- Slide 5 -->
+                <div
+                    class="slide absolute inset-0 opacity-0 transition-opacity duration-500 flex flex-col justify-center items-center text-center px-4">
+                    <div class="flex items-center gap-1 text-gold mb-4 text-xl">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+                            class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+                            class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-white text-sm sm:text-base md:text-lg italic leading-relaxed">
+                        "Menü ve yemekler harika emeği geçen herkese teşekkürler özellikle kasiyer arkadaş çok
+                        ilgiliydi. Yiyecek: 5 | Hizmet: 5 | Atmosfer: 5"
+                    </p>
+                    <div class="mt-4 text-sm font-bold text-gold tracking-wide">— Kemal Tolu <span
+                            class="text-stone-500 text-xs font-normal">(Google Maps)</span></div>
+                </div>
+            </div>
+
+            <!-- Slider Controls -->
+            <button onclick="prevSlide()"
+                class="absolute left-0 top-1/2 -translate-y-1/2 w-9 h-9 bg-stone-900 border border-white/5 rounded-full flex items-center justify-center hover:border-gold hover:text-gold transition duration-200">
+                <i class="fa-solid fa-arrow-left text-xs"></i>
+            </button>
+            <button onclick="nextSlide()"
+                class="absolute right-0 top-1/2 -translate-y-1/2 w-9 h-9 bg-stone-900 border border-white/5 rounded-full flex items-center justify-center hover:border-gold hover:text-gold transition duration-200">
+                <i class="fa-solid fa-arrow-right text-xs"></i>
+            </button>
+        </div>
+    </section>
+
+    <!-- BOOKING & REQUISITION FORM -->
+    <section class="py-24 bg-stone-900 border-t border-white/5 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl mx-auto bg-stone-950 border border-white/5 rounded-3xl p-6 sm:p-12 gold-glow">
+                <div class="text-center space-y-3 mb-10">
+                    <h3 class="font-serif text-3xl font-black text-white">Masa Rezervasyonu / Toplu Yemek Teklifi</h3>
+                    <p class="text-stone-400 text-sm">Aşağıdaki formu doldurarak masanızı ayırtabilir veya
+                        cemiyetleriniz için fiyat teklifi alabilirsiniz.</p>
+                </div>
+
+                <form id="booking-form" onsubmit="handleBookingSubmit(event)" class="space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-xs font-bold text-stone-400 uppercase tracking-widest mb-2">Adınız
+                                Soyadınız *</label>
+                            <input type="text" id="form-name" required
+                                class="w-full bg-stone-900 border border-white/10 focus:border-gold text-white rounded-xl px-4 py-3.5 outline-none transition duration-200 text-sm"
+                                placeholder="Örn: Mehmet Uymaz">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-stone-400 uppercase tracking-widest mb-2">Telefon
+                                Numaranız *</label>
+                            <input type="tel" id="form-phone" required
+                                class="w-full bg-stone-900 border border-white/10 focus:border-gold text-white rounded-xl px-4 py-3.5 outline-none transition duration-200 text-sm"
+                                placeholder="05XX XXX XX XX">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-xs font-bold text-stone-400 uppercase tracking-widest mb-2">Kişi
+                                Sayısı *</label>
+                            <select id="form-guests"
+                                class="w-full bg-stone-900 border border-white/10 focus:border-gold text-white rounded-xl px-4 py-3.5 outline-none transition duration-200 text-sm">
+                                <option value="1-2 Kişi">1-2 Kişi</option>
+                                <option value="3-5 Kişi">3-5 Kişi</option>
+                                <option value="6-10 Kişi">6-10 Kişi</option>
+                                <option value="10-25 Kişi">10-25 Kişi (Grup)</option>
+                                <option value="25-100 Kişi">25-100 Kişi (Toplu Organizasyon)</option>
+                                <option value="100+ Kişi">100+ Kişi (Büyük Cemiyet)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-stone-400 uppercase tracking-widest mb-2">Talep
+                                Türü</label>
+                            <select id="form-type"
+                                class="w-full bg-stone-900 border border-white/10 focus:border-gold text-white rounded-xl px-4 py-3.5 outline-none transition duration-200 text-sm">
+                                <option value="Masa Rezervasyonu">Sıradan Masa Rezervasyonu</option>
+                                <option value="Düğün Menüsü Organizasyonu">Geleneksel Sınırsız Düğün Menüsü</option>
+                                <option value="İftar / Toplu Yemek">Grup Toplantısı & İftar Yemekleri</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-stone-400 uppercase tracking-widest mb-2">Özel
+                            Talepler / Notlar</label>
+                        <textarea id="form-notes" rows="3"
+                            class="w-full bg-stone-900 border border-white/10 focus:border-gold text-white rounded-xl px-4 py-3.5 outline-none transition duration-200 text-sm"
+                            placeholder="Varsa eklemek istediğiniz detayları buraya yazabilirsiniz..."></textarea>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full py-4 bg-gradient-to-r from-gold to-gold-dark text-stone-950 font-black rounded-xl transition duration-300 tracking-wider uppercase text-sm shadow-md shadow-gold/10 hover:shadow-gold/20">
+                        Rezervasyon Talebini Gönder
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT & FOOTER SECTION -->
+    <footer id="contact" class="bg-stone-950 pt-24 pb-12 border-t border-white/5 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 mb-16">
+
+            <!-- Brand Column -->
+            <div class="lg:col-span-4 space-y-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 flex items-center justify-center bg-gold rounded-xl">
+                        <i class="fa-solid fa-fire text-stone-950 text-lg"></i>
+                    </div>
+                    <span class="font-serif text-2xl font-black tracking-widest text-gold">KONCAĞ</span>
+                </div>
+                <p class="text-stone-400 text-sm leading-relaxed">
+                    Erzurum cağ kebabını, kömür ateşinin lezzetiyle Konya Meram'da yaşatan marka. Güleryüzlü ve hızlı
+                    hizmet anlayışımızla sizleri ağırlamaktan şeref duyarız.
+                </p>
+                <div class="flex items-center gap-4 text-xl">
+                    <a href="https://instagram.com/koncagkebap" target="_blank"
+                        class="w-10 h-10 bg-stone-900 border border-white/5 rounded-full flex items-center justify-center hover:border-gold hover:text-gold transition"><i
+                            class="fa-brands fa-instagram"></i></a>
+                    <a href="tel:05437350771"
+                        class="w-10 h-10 bg-stone-900 border border-white/5 rounded-full flex items-center justify-center hover:border-gold hover:text-gold transition"><i
+                            class="fa-solid fa-phone"></i></a>
+                    <a href="https://www.google.com/maps/place/Konca%C4%9F+Kebap/@37.8355381,32.4982528,17z/data=!3m1!4m8!3m7!1s0x14d085196d926d33:0xe6d2c836af2c1146!8m2!3d37.8355381!4d32.4982528!9m1!1b1!16s%2Fg%2F11mz0cqpx3"
+                        target="_blank"
+                        class="w-10 h-10 bg-stone-900 border border-white/5 rounded-full flex items-center justify-center hover:border-gold hover:text-gold transition"><i
+                            class="fa-solid fa-location-dot"></i></a>
+                </div>
+            </div>
+
+            <!-- Operations Info -->
+            <div class="lg:col-span-3 space-y-6">
+                <h4 class="font-serif text-lg font-bold text-white uppercase tracking-wider">Hızlı Erişim</h4>
+                <ul class="space-y-3 text-sm text-stone-400">
+                    <li><i class="fa-solid fa-clock text-gold mr-2"></i> Açık Olduğumuz Saatler: <br><span
+                            class="text-white font-semibold">09:00 - 21:00</span></li>
+                    <li><i class="fa-solid fa-calendar-xmark text-gold mr-2"></i> Kapalı Günler: <br><span
+                            class="text-white font-semibold">Her Pazartesi</span></li>
+                    <li><i class="fa-solid fa-triangle-exclamation text-amber-500 mr-2"></i> Resmi tatillerde ve özel
+                        günlerde çalışma saatleri değişiklik gösterebilir.</li>
+                </ul>
+            </div>
+
+            <!-- Real Location Map and Address -->
+            <div class="lg:col-span-5 space-y-6">
+                <h4 class="font-serif text-lg font-bold text-white uppercase tracking-wider">Adresimiz & İletişim</h4>
+                <div class="p-5 bg-stone-900 border border-white/5 rounded-2xl space-y-4">
+                    <div class="flex gap-3">
+                        <i class="fa-solid fa-map-location-dot text-gold text-xl mt-1"></i>
+                        <p class="text-stone-300 text-sm">
+                            Alpaslan, Abdurreşit Cd. NO:219 F, <br>42000 Meram/Konya
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/5">
+                        <button onclick="copyAddressToClipboard()"
+                            class="text-xs text-gold hover:underline flex items-center gap-1.5 font-bold">
+                            <i class="fa-solid fa-copy"></i> Adresi Kopyala
+                        </button>
+                        <a href="https://www.google.com/maps/place/Konca%C4%9F+Kebap/@37.8355381,32.4982528,17z/data=!3m1!4m8!3m7!1s0x14d085196d926d33:0xe6d2c836af2c1146!8m2!3d37.8355381!4d32.4982528!9m1!1b1!16s%2Fg%2F11mz0cqpx3"
+                            target="_blank"
+                            class="px-4 py-2 bg-gold/10 hover:bg-gold hover:text-stone-950 border border-gold/30 rounded-xl text-xs font-bold text-gold transition duration-200">
+                            Haritada Göster <i class="fa-solid fa-arrow-up-right-from-square ml-1"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 100% RELIABLE LEAFLET MAP -->
+                <div class="relative w-full rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
+                    <div id="leaflet-map" class="h-56 w-full z-10"></div>
+                    <div class="absolute bottom-2 right-2 z-20 pointer-events-auto">
+                        <a href="https://www.google.com/maps/place/Konca%C4%9F+Kebap/@37.8355381,32.4982528,17z/data=!3m1!4m8!3m7!1s0x14d085196d926d33:0xe6d2c836af2c1146!8m2!3d37.8355381!4d32.4982528!9m1!1b1!16s%2Fg%2F11mz0cqpx3"
+                            target="_blank"
+                            class="px-3 py-1.5 bg-stone-900/95 border border-gold/30 text-[11px] font-bold text-gold rounded-lg flex items-center gap-1 hover:bg-black transition shadow">
+                            <i class="fa-solid fa-location-arrow"></i> Google Harita'da Aç
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Copyright -->
+        <div
+            class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
+            <p>© 2026 Koncağ Kebap. Tüm Hakları Saklıdır.</p>
+            <p>Design inspired by premium local culinary branding.</p>
+        </div>
+    </footer>
+
+    <!-- BASKET / TEPSI DRAWER -->
+    <div id="cart-drawer"
+        class="fixed inset-y-0 right-0 w-full sm:w-96 bg-stone-950 border-l border-white/10 z-50 transform translate-x-full transition-transform duration-300 shadow-2xl flex flex-col">
+        <!-- Drawer Header -->
+        <div class="p-6 border-b border-white/5 flex items-center justify-between bg-stone-900">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-plate-wheat text-gold text-xl"></i>
+                <h3 class="font-serif text-xl font-bold text-white">Lezzet Tepsim</h3>
+            </div>
+            <button onclick="toggleCartDrawer()"
+                class="p-2 hover:bg-white/5 text-stone-400 hover:text-white rounded-lg transition">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <!-- Drawer Content (Dynamic) -->
+        <div id="cart-items-container" class="flex-grow overflow-y-auto p-6 space-y-4">
+            <div id="cart-empty-state" class="flex flex-col items-center justify-center text-center h-full space-y-4">
+                <i class="fa-solid fa-utensils text-5xl text-white/10"></i>
+                <p class="text-stone-400 text-sm">Tepsiniz şu anda boş.<br>Yukarıdan dilediğiniz lezzetleri ekleyin!</p>
+            </div>
+            <div id="cart-active-items" class="space-y-4 hidden"></div>
+        </div>
+
+        <!-- Drawer Footer -->
+        <div id="cart-footer" class="p-6 border-t border-white/5 bg-stone-900 space-y-4 hidden">
+            <div class="space-y-1.5 text-sm">
+                <div class="flex justify-between text-stone-400">
+                    <span>Ara Toplam</span>
+                    <span id="cart-subtotal">0 ₺</span>
+                </div>
+                <div class="flex justify-between text-stone-400">
+                    <span>Meze & Lavaş Servisi</span>
+                    <span class="text-gold font-bold uppercase text-xs">Ücretsiz İkram</span>
+                </div>
+                <div class="flex justify-between text-lg font-bold text-white pt-2 border-t border-white/5">
+                    <span>Toplam Sipariş</span>
+                    <span id="cart-total" class="text-gold">0 ₺</span>
+                </div>
+            </div>
+
+            <button onclick="sendOrderViaWhatsApp()"
+                class="w-full py-3.5 bg-green-600 hover:bg-green-500 text-white font-bold rounded-xl flex items-center justify-center gap-2 transition duration-200 uppercase tracking-wider text-sm shadow-lg">
+                <i class="fa-brands fa-whatsapp text-lg"></i> Siparişi WhatsApp ile Tamamla
+            </button>
+            <button onclick="clearTray()"
+                class="w-full py-2 bg-transparent text-stone-400 hover:text-white text-xs font-semibold hover:underline">
+                Tepsiyi Temizle
+            </button>
+        </div>
+    </div>
+
+    <!-- BACK TO TOP & STICKY CART ACTIONS FOR PHONE USERS -->
+    <div class="fixed bottom-4 right-4 z-40 md:hidden">
+        <button onclick="toggleCartDrawer()"
+            class="p-4 bg-gradient-to-r from-gold to-gold-dark text-stone-950 rounded-full shadow-2xl flex items-center justify-center relative border border-white/10">
+            <i class="fa-solid fa-plate-wheat text-xl"></i>
+            <span id="mobile-cart-badge"
+                class="absolute -top-1 -right-1 bg-red-600 text-white text-[10px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center hidden">0</span>
+        </button>
+    </div>
+
+    <!-- Leaflet.js Library for Map -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <!-- JAVASCRIPT STATE ENGINE -->
+    <script>
+        // Core Menu Items Database Array (With Clean & Professional curated Unsplash photography)
+        let menuItems = [
+            {
+                id: "cag-porsiyon",
+                name: "Porsiyon Cağ",
+                category: "kebap",
+                price: 500,
+                unit: "2 Şiş",
+                description: "Özel marine edilmiş meşe odunu közünde pişen 2 Şiş Cağ Kebabı. Yanında Salata, Ezme, Yoğurt ve Lavaş ile servis edilir.",
+                image: "https://images.unsplash.com/photo-1603048588665-791ca8aea617?q=80&w=600&auto=format&fit=crop",
+                badge: "En Popüler"
+            },
+            {
+                id: "cag-tek",
+                name: "Tek Şiş Cağ",
+                category: "kebap",
+                price: 250,
+                unit: "1 Şiş",
+                description: "Özel meşe odununda pişirilen ilave şiş cağ kebabımız.",
+                image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?q=80&w=600&auto=format&fit=crop",
+                badge: ""
+            },
+            {
+                id: "yayla-corbasi",
+                name: "Yayla Çorbası",
+                category: "dugun",
+                price: 80,
+                unit: "Kase",
+                description: "Nane aromalı, sıcak ve tereyağlı süzme yoğurt çorbası.",
+                image: "https://images.unsplash.com/photo-1547592165-e1d17fed6005?q=80&w=600&auto=format&fit=crop",
+                badge: "Düğün Menüsü"
+            },
+            {
+                id: "bamya-corbasi",
+                name: "Meşhur Bamya",
+                category: "dugun",
+                price: 150,
+                unit: "Porsiyon",
+                description: "Konya'nın meşhur kurutulmuş çiçek bamyasından hazırlanan sirkeli limonlu nefis çorbası.",
+                image: "https://images.unsplash.com/photo-1627308595229-7830a5c91f9f?q=80&w=600&auto=format&fit=crop",
+                badge: "Konya Klasiği"
+            },
+            {
+                id: "kavurmali-pilav",
+                name: "Kavurmalı Pilav",
+                category: "dugun",
+                price: 280,
+                unit: "Porsiyon",
+                description: "Tereyağlı Konya pilavı üzerine taptaze pişmiş kuzu kavurma parçaları.",
+                image: "https://images.unsplash.com/photo-1596797038530-2c107229654b?q=80&w=600&auto=format&fit=crop",
+                badge: "Özel Lezzet"
+            },
+            {
+                id: "zerde",
+                name: "Geleneksel Zerde",
+                category: "dugun",
+                price: 100,
+                unit: "Kase",
+                description: "Gül sulu, safranlı ve pirinçli geleneksel Konya düğün tatlısı.",
+                image: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?q=80&w=600&auto=format&fit=crop",
+                badge: "Geleneksel"
+            },
+            {
+                id: "sac-arasi",
+                name: "Sac Arası",
+                category: "tatli",
+                price: 150,
+                unit: "Porsiyon",
+                description: "Konya'nın en meşhur incecik çıtır hamurlu kaymaklı şerbetli tatlısı.",
+                image: "https://images.unsplash.com/photo-1587314168485-3236d6710814?q=80&w=600&auto=format&fit=crop",
+                badge: "Meşhur"
+            },
+            {
+                id: "irmik-helvasi",
+                name: "İrmik Helvası",
+                category: "tatli",
+                price: 150,
+                unit: "Porsiyon",
+                description: "Tereyağlı, kıvamlı, dondurma dolgulu enfes irmik helvası.",
+                image: "https://images.unsplash.com/photo-1587314168485-3236d6710814?q=80&w=600&auto=format&fit=crop",
+                badge: ""
+            },
+            {
+                id: "dondurma",
+                name: "Dondurma",
+                category: "tatli",
+                price: 100,
+                unit: "Porsiyon",
+                description: "Sade Maraş dondurması porsiyonu.",
+                image: "https://images.unsplash.com/photo-1501443762994-82bd5dace89a?q=80&w=600&auto=format&fit=crop",
+                badge: ""
+            },
+            {
+                id: "su",
+                name: "Kaynak Suyu",
+                category: "icecek",
+                price: 20,
+                unit: "Şişe",
+                description: "Doğal mineralli ve ferahlatıcı kaynak suyu.",
+                image: "https://images.unsplash.com/photo-1608885898957-a599fb1b1494?q=80&w=600&auto=format&fit=crop",
+                badge: ""
+            },
+            {
+                id: "soda",
+                name: "Maden Suyu",
+                category: "icecek",
+                price: 20,
+                unit: "Şişe",
+                description: "Doğal mineralli maden suyu.",
+                image: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?q=80&w=600&auto=format&fit=crop",
+                badge: ""
+            },
+            {
+                id: "ayran",
+                name: "Ayran",
+                category: "icecek",
+                price: 30,
+                unit: "Cam Şişe",
+                description: "Köpüklü yayık ayranı serinliği.",
+                image: "https://images.unsplash.com/photo-1553530666-ba11a7da3888?q=80&w=600&auto=format&fit=crop",
+                badge: "Önerilen"
+            },
+            {
+                id: "kola",
+                name: "Kutu Kola",
+                category: "icecek",
+                price: 60,
+                unit: "Kutu",
+                description: "Soğuk gazlı içecek kutu çeşitleri.",
+                image: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?q=80&w=600&auto=format&fit=crop",
+                badge: ""
+            },
+            {
+                id: "salgam",
+                name: "Şalgam Suyu",
+                category: "icecek",
+                price: 40,
+                unit: "Şişe",
+                description: "Acılı veya acısız seçenekleriyle geleneksel şalgam suyu.",
+                image: "https://images.unsplash.com/photo-1553530666-ba11a7da3888?q=80&w=600&auto=format&fit=crop",
+                badge: ""
+            }
+        ];
+
+        // State variables
+        let tray = [];
+        let currentFilter = 'all';
+        let activeReviewIndex = 0;
+        const totalReviews = 5;
+
+        // Poetical & appetizing preloader messages
+        const preloaderTexts = [
+            "Meşe odununun dumanında demlenen hikaye...",
+            "Özenle marine edilmiş %100 yerli kuzu eti...",
+            "Erzurum'un efsane lezzeti Konya Meram'da...",
+            "Köz ateşinden şimdi en sıcak haliyle sofranıza!"
+        ];
+        let preloaderIdx = 0;
+
+        function updatePreloaderText() {
+            const textEl = document.getElementById('preloader-text');
+            if (!textEl) return;
+            textEl.style.opacity = '0';
+            setTimeout(() => {
+                textEl.innerText = preloaderTexts[preloaderIdx];
+                textEl.style.opacity = '1';
+                preloaderIdx = (preloaderIdx + 1) % preloaderTexts.length;
+            }, 300);
+        }
+
+        // Initialize Web Application
+        window.onload = function () {
+            renderMenuItems();
+            startReviewsAutoPlay();
+            initializeLeafletMap();
+
+            updatePreloaderText();
+            const textInterval = setInterval(updatePreloaderText, 1100);
+
+            const bar = document.getElementById('preloader-bar');
+            if (bar) bar.style.width = '100%';
+
+            setTimeout(() => {
+                clearInterval(textInterval);
+                const preloader = document.getElementById('preloader');
+                if (preloader) {
+                    preloader.classList.add('opacity-0', 'pointer-events-none');
+                    setTimeout(() => {
+                        preloader.remove();
+                        // Trigger entrance transition for hero elements
+                        document.getElementById('hero-title')?.classList.remove('translate-y-10', 'opacity-0');
+                        document.getElementById('hero-desc')?.classList.remove('translate-y-10', 'opacity-0');
+                        document.getElementById('hero-actions')?.classList.remove('translate-y-10', 'opacity-0');
+                    }, 1000);
+                }
+            }, 2600);
+        };
+
+        // Initialize 100% Reliable Leaflet Live Map with Coordinates 37.8355381, 32.4982528
+        function initializeLeafletMap() {
+            try {
+                if (typeof L === 'undefined') {
+                    console.error("Leaflet kütüphanesi yüklenemedi.");
+                    return;
+                }
+                const lat = 37.8355381;
+                const lng = 32.4982528;
+
+                const map = L.map('leaflet-map', {
+                    zoomControl: true,
+                    scrollWheelZoom: false
+                }).setView([lat, lng], 16);
+
+                // Elegant Dark Tiles
+                L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                    maxZoom: 20,
+                    attribution: '&copy; CARTO'
+                }).addTo(map);
+
+                // Custom Glowing Marker
+                const goldIcon = L.divIcon({
+                    className: 'relative',
+                    html: `
+                        <div class="absolute -top-3 -left-3 w-6 h-6 bg-gold rounded-full animate-ping opacity-45"></div>
+                        <div class="absolute -top-2 -left-2 w-4 h-4 bg-gradient-to-tr from-gold to-gold-dark rounded-full border-2 border-black flex items-center justify-center shadow-lg">
+                            <i class="fa-solid fa-fire text-[7px] text-black"></i>
+                        </div>
+                    `,
+                    iconSize: [16, 16],
+                    iconAnchor: [8, 8]
+                });
+
+                L.marker([lat, lng], { icon: goldIcon })
+                    .addTo(map)
+                    .bindPopup(`
+                        <div class="text-center p-1">
+                            <b class="font-serif text-sm text-gold block mb-1">Koncağ Kebap</b>
+                            <span class="text-xs text-stone-300 block">Odun Ateşinde Cağ Kebabı</span>
+                            <span class="text-[10px] text-stone-400 block mt-1">Meram / Konya</span>
+                        </div>
+                    `)
+                    .openPopup();
+            } catch (error) {
+                console.error("Map failed to load:", error);
+            }
+        }
+
+        // Decoupled Image Error Handler using elegant, structured SVGs
+        function handleImageError(element, name) {
+            const fallback = document.createElement('div');
+            fallback.className = "w-full h-full bg-stone-900 flex flex-col items-center justify-center p-4 border-b border-white/5 text-center";
+            fallback.innerHTML = `
+                <i class="fa-solid fa-fire-burner text-3xl text-gold animate-pulse mb-1"></i>
+                <span class="font-serif text-xs text-white font-bold tracking-wide">${name}</span>
+                <span class="text-[10px] text-stone-500">Koncağ Kalitesi</span>
+            `;
+            if (element && element.parentNode) {
+                element.parentNode.replaceChild(fallback, element);
+            }
+        }
+
+        // Render Dynamic Menu Grid
+        function renderMenuItems() {
+            const grid = document.getElementById('menu-items-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            const filtered = currentFilter === 'all'
+                ? menuItems
+                : menuItems.filter(item => item.category === currentFilter);
+
+            filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "group bg-stone-900/60 border border-white/5 rounded-2xl overflow-hidden hover:border-gold/30 gold-glow-hover transition-all duration-300 flex flex-col h-full";
+
+                card.innerHTML = `
+                    <div class="relative h-28 sm:h-44 overflow-hidden bg-stone-950">
+                        <img src="${item.image}" onerror="handleImageError(this, '${item.name.replace(/'/g, "\\'")}')" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" alt="${item.name}">
+                        ${item.badge ? `<span class="absolute top-2 left-2 px-2 py-0.5 bg-gradient-to-r from-gold to-gold-dark text-stone-950 font-extrabold text-[9px] sm:text-xs rounded-full uppercase tracking-wider">${item.badge}</span>` : ''}
+                        <span class="absolute bottom-2 right-2 px-2 py-0.5 bg-stone-950/90 text-gold text-[9px] sm:text-xs font-bold rounded-md">${item.unit}</span>
+                    </div>
+                    <div class="p-3 sm:p-5 flex flex-col flex-grow justify-between space-y-3 sm:space-y-4">
+                        <div class="space-y-1">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                                <h3 class="font-serif text-sm sm:text-lg font-bold text-white group-hover:text-gold transition duration-200 leading-tight">${item.name}</h3>
+                                <span class="text-gold font-serif font-black text-sm sm:text-lg text-glow-gold shrink-0">${item.price} ₺</span>
+                            </div>
+                            <p class="text-stone-400 text-[10px] sm:text-xs font-light line-clamp-2 leading-relaxed">${item.description}</p>
+                        </div>
+                        <button onclick="addToTray('${item.id}')" class="w-full py-2.5 sm:py-3 bg-stone-950 group-hover:bg-gradient-to-r group-hover:from-gold group-hover:to-gold-dark hover:!bg-gold group-hover:text-stone-950 border border-white/5 group-hover:border-transparent rounded-xl text-xs sm:text-sm font-bold text-stone-200 transition duration-300 flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-cart-plus"></i> Ekle
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Filter Categories
+        function filterMenu(category) {
+            currentFilter = category;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active-filter'));
+
+            let activeBtn;
+            if (category === 'all') activeBtn = document.getElementById('filter-btn-all');
+            else if (category === 'kebap') activeBtn = document.getElementById('filter-btn-kebap');
+            else if (category === 'dugun') activeBtn = document.getElementById('filter-btn-dugun');
+            else if (category === 'tatli') activeBtn = document.getElementById('filter-btn-tatli');
+            else if (category === 'icecek') activeBtn = document.getElementById('filter-btn-icecek');
+
+            if (activeBtn) activeBtn.classList.add('active-filter');
+            renderMenuItems();
+        }
+
+        // Add item to tray (basket)
+        function addToTray(itemId) {
+            const item = menuItems.find(i => i.id === itemId);
+            if (!item) return;
+
+            const existing = tray.find(i => i.id === itemId);
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                tray.push({
+                    id: item.id,
+                    name: item.name,
+                    price: item.price,
+                    quantity: 1,
+                    unit: item.unit
+                });
+            }
+
+            showToast(`${item.name} Tepsinize Eklendi!`, "success");
+            updateTrayUI();
+        }
+
+        // Adjust Tray Qty
+        function adjustTrayQty(itemId, change) {
+            const itemIndex = tray.findIndex(i => i.id === itemId);
+            if (itemIndex > -1) {
+                tray[itemIndex].quantity += change;
+                if (tray[itemIndex].quantity <= 0) {
+                    tray.splice(itemIndex, 1);
+                }
+                updateTrayUI();
+            }
+        }
+
+        // Clear Tray
+        function clearTray() {
+            tray = [];
+            showToast("Tepsiniz boşaltıldı.", "info");
+            updateTrayUI();
+        }
+
+        // Update Tray GUI
+        function updateTrayUI() {
+            const badge = document.getElementById('cart-count-badge');
+            const mobileBadge = document.getElementById('mobile-cart-badge');
+            const emptyState = document.getElementById('cart-empty-state');
+            const activeItemsDiv = document.getElementById('cart-active-items');
+            const footer = document.getElementById('cart-footer');
+
+            const totalItems = tray.reduce((sum, item) => sum + item.quantity, 0);
+
+            if (totalItems > 0) {
+                if (badge) { badge.innerText = totalItems; badge.classList.remove('hidden'); }
+                if (mobileBadge) { mobileBadge.innerText = totalItems; mobileBadge.classList.remove('hidden'); }
+                if (emptyState) emptyState.classList.add('hidden');
+                if (activeItemsDiv) activeItemsDiv.classList.remove('hidden');
+                if (footer) footer.classList.remove('hidden');
+            } else {
+                if (badge) badge.classList.add('hidden');
+                if (mobileBadge) mobileBadge.classList.add('hidden');
+                if (emptyState) emptyState.classList.remove('hidden');
+                if (activeItemsDiv) activeItemsDiv.classList.add('hidden');
+                if (footer) footer.classList.add('hidden');
+            }
+
+            if (activeItemsDiv) {
+                activeItemsDiv.innerHTML = '';
+                let subtotal = 0;
+
+                tray.forEach(item => {
+                    const itemTotal = item.price * item.quantity;
+                    subtotal += itemTotal;
+
+                    const row = document.createElement('div');
+                    row.className = "flex items-center justify-between gap-4 p-3 bg-stone-900 border border-white/5 rounded-xl";
+                    row.innerHTML = `
+                        <div class="space-y-0.5">
+                            <span class="text-white font-bold text-xs sm:text-sm block">${item.name}</span>
+                            <span class="text-gold text-[10px] sm:text-xs block font-semibold">${item.price} ₺ / ${item.unit}</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="flex items-center border border-white/10 rounded-lg overflow-hidden bg-stone-950">
+                                <button onclick="adjustTrayQty('${item.id}', -1)" class="px-2 py-0.5 text-stone-400 hover:text-white transition">-</button>
+                                <span class="px-1.5 text-white text-xs font-bold font-serif">${item.quantity}</span>
+                                <button onclick="adjustTrayQty('${item.id}', 1)" class="px-2 py-0.5 text-stone-400 hover:text-white transition">+</button>
+                            </div>
+                            <span class="text-white font-bold text-xs sm:text-sm w-14 text-right">${itemTotal} ₺</span>
+                        </div>
+                    `;
+                    activeItemsDiv.appendChild(row);
+                });
+
+                const subtotalEl = document.getElementById('cart-subtotal');
+                const totalEl = document.getElementById('cart-total');
+                if (subtotalEl) subtotalEl.innerText = subtotal + " ₺";
+                if (totalEl) totalEl.innerText = subtotal + " ₺";
+            }
+        }
+
+        // WhatsApp Order Generation
+        function sendOrderViaWhatsApp() {
+            if (tray.length === 0) return;
+
+            let text = "Merhaba Koncağ Kebap, sitenizden harika bir sipariş tepsisi oluşturdum:\n\n";
+            let grandTotal = 0;
+
+            tray.forEach((item, index) => {
+                const total = item.price * item.quantity;
+                grandTotal += total;
+                text += `${index + 1}. ${item.name} (${item.quantity} Porsiyon / ${item.unit}) - Toplam: ${total} ₺\n`;
+            });
+
+            text += `\n*Toplam Sipariş Tutarı:* ${grandTotal} ₺\n`;
+            text += "*İkramlar:* Salata, Ezme, Yoğurt ve Lavaş Paketimde Sınırsız İkram Olsun.\n\n";
+            text += "Siparişi hazırlayabilir misiniz? Adres/Konum bilgimi iletmek için dönüşünüzü bekliyorum.";
+
+            const encoded = encodeURIComponent(text);
+            const targetPhone = "905437350771";
+            window.open(`https://api.whatsapp.com/send?phone=${targetPhone}&text=${encoded}`, '_blank');
+        }
+
+        // Toggle mobile nav overlay
+        function toggleMobileNav() {
+            const nav = document.getElementById('mobile-nav');
+            if (nav) nav.classList.toggle('-translate-y-full');
+        }
+
+        // Toggle Tray Drawer
+        function toggleCartDrawer() {
+            const drawer = document.getElementById('cart-drawer');
+            if (drawer) drawer.classList.toggle('translate-x-full');
+        }
+
+        // Show Booking Modal
+        function openBookingModal(type) {
+            const typeDropdown = document.getElementById('form-type');
+            if (type === 'Düğün Menüsü' && typeDropdown) {
+                typeDropdown.value = 'Düğün Menüsü Organizasyonu';
+            }
+            const form = document.getElementById('booking-form');
+            if (form) form.scrollIntoView({ behavior: 'smooth' });
+            showToast("Rezervasyon alanına yönlendirildiniz.", "info");
+        }
+
+        // Handle Booking Submit
+        function handleBookingSubmit(event) {
+            event.preventDefault();
+            const name = document.getElementById('form-name').value;
+            const type = document.getElementById('form-type').value;
+
+            showToast(`Sayın ${name}, ${type} talebiniz alınmıştır! Ekibimiz 0543 735 07 71 üzerinden en kısa sürede dönüş sağlayacaktır.`, "success");
+            document.getElementById('booking-form').reset();
+        }
+
+        // Simple Custom Notification
+        function showToast(message, type = "success") {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+
+            const bgClass = type === "success"
+                ? "bg-gradient-to-r from-gold to-gold-dark border-gold text-stone-950"
+                : type === "error"
+                    ? "bg-red-950 border-red-500 text-white"
+                    : "bg-stone-900 border-white/20 text-white";
+
+            toast.className = `p-4 rounded-xl border ${bgClass} font-semibold text-sm shadow-xl flex items-center gap-2.5 transition-all duration-300 transform translate-y-2 opacity-0 pointer-events-auto`;
+            toast.innerHTML = `
+                <i class="fa-solid ${type === 'success' ? 'fa-circle-check' : 'fa-circle-info'}"></i>
+                <span>${message}</span>
+            `;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 4000);
+        }
+
+        // Reviews Slider Engine
+        function showReview(index) {
+            const slides = document.querySelectorAll('.slide');
+            slides.forEach((slide, idx) => {
+                slide.classList.remove('opacity-100');
+                slide.classList.add('opacity-0');
+                if (idx === index) {
+                    slide.classList.add('opacity-100');
+                    slide.classList.remove('opacity-0');
+                }
+            });
+        }
+
+        function nextSlide() {
+            activeReviewIndex = (activeReviewIndex + 1) % totalReviews;
+            showReview(activeReviewIndex);
+        }
+
+        function prevSlide() {
+            activeReviewIndex = (activeReviewIndex - 1 + totalReviews) % totalReviews;
+            showReview(activeReviewIndex);
+        }
+
+        function startReviewsAutoPlay() {
+            setInterval(nextSlide, 6000);
+        }
+
+        // Copy address to clipboard
+        function copyAddressToClipboard() {
+            const address = "Alpaslan, Abdurreşit Cd. NO:219 F, 42000 Meram/Konya";
+            const dummy = document.createElement("textarea");
+            document.body.appendChild(dummy);
+            dummy.value = address;
+            dummy.select();
+            document.execCommand("copy");
+            document.body.removeChild(dummy);
+            showToast("Adres başarıyla kopyalandı! Navigasyona yapıştırabilirsiniz.", "success");
+        }
+    </script>
+</body>
+
+</html>
